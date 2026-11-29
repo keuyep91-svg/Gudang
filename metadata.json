@@ -1,0 +1,6 @@
+{
+  "name": "GudangKu",
+  "description": "Aplikasi manajemen stok barang, varian ukuran, transaksi masuk dan keluar, serta laporan keuangan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED PRIMITIVES ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+    function isValidVariant(v) {
+      return v is map &&
+             v.keys().hasAll(['id', 'size', 'modal', 'jual', 'stock']) &&
+             v.keys().hasOnly(['id', 'size', 'modal', 'jual', 'stock']) &&
+             v.id is string && v.id.size() >= 1 && v.id.size() <= 64 &&
+             v.size is string && v.size.size() >= 1 && v.size.size() <= 30 &&
+             v.modal is int && v.modal >= 0 && v.modal <= 1000000000 &&
+             v.jual is int && v.jual >= 0 && v.jual <= 1000000000 &&
+             v.stock is int && v.stock >= 0 && v.stock <= 10000000;
+    }
+
+    function isValidProduct(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 50 &&
+             isValidVariant(data.variants[0]) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.productId) &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.variantId is string && data.variantId.size() >= 1 && data.variantId.size() <= 64 &&
+             data.variantSize is string && data.variantSize.size() >= 1 && data.variantSize.size() <= 30 &&
+             data.type in ['masuk', 'keluar'] &&
+             data.qty is int && data.qty >= 1 && data.qty <= 10000000 &&
+             data.price is int && data.price >= 0 && data.price <= 1000000000 &&
+             data.modalPrice is int && data.modalPrice >= 0 && data.modalPrice <= 1000000000 &&
+             data.total is int && data.total >= 0 && data.total == data.qty * data.price &&
+             (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- PRODUCTS SUBCOLLECTION ---
+    match /users/{userId}/products/{productId} {
+      allow get: if isOwner(userId) && isValidId(productId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'variants', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'variants', 'createdAt', 'updatedAt']) &&
+                       isValidProduct(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       isValidProduct(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'variants', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['variants', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(productId);
+    }
+
+    // --- TRANSACTIONS SUBCOLLECTION ---
+    match /users/{userId}/transactions/{transactionId} {
+      allow get: if isOwner(userId) && isValidId(transactionId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(transactionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'productId', 'productName', 'variantId',
+                         'variantSize', 'type', 'qty', 'price', 'modalPrice',
+                         'total', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'productId', 'productName', 'variantId',
+                         'variantSize', 'type', 'qty', 'price', 'modalPrice',
+                         'total', 'notes', 'createdAt'
+                       ]) &&
+                       isValidTransaction(incoming(), userId) &&
+                       existsAfter(/databases/$(database)/documents/users/$(userId)/products/$(incoming().productId));
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(transactionId);
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">GudangKu</string>
+    <string name="app_subtitle">Manajemen Stok &amp; Keuangan</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_products">Barang</string>
+    <string name="nav_transactions">Transaksi</string>
+    <string name="nav_reports">Laporan</string>
+    <string name="sign_in_with_google">Masuk dengan Google</string>
+    <string name="sign_out">Keluar Akun</string>
+    <string name="auth_welcome_title">Kelola Stok &amp; Keuangan Lebih Rapi</string>
+    <string name="auth_welcome_subtitle">Pantau varian ukuran produk, catat barang masuk &amp; keluar, dan hitung estimasi keuntungan harian secara otomatis.</string>
+    <string name="dashboard_banner_label">Ringkasan Aset &amp; Aktivitas</string>
+    <string name="dashboard_total_asset">Total Nilai Aset Stok</string>
+    <string name="dashboard_today_tx">Transaksi Hari Ini</string>
+    <string name="dashboard_product_types">Jenis Produk</string>
+    <string name="dashboard_low_stock">Varian Stok &lt; 5</string>
+    <string name="action_stock_in">Barang Masuk</string>
+    <string name="action_stock_out">Barang Keluar</string>
+    <string name="recent_activities">Aktivitas Terakhir</string>
+    <string name="see_all">Lihat Semua</string>
+    <string name="manage_products_title">Kelola Produk &amp; Varian</string>
+    <string name="add_product">Tambah Produk</string>
+    <string name="search_product_hint">Cari merk / tipe barang...</string>
+    <string name="record_transaction_title">Catat Transaksi</string>
+    <string name="tab_stock_in">Barang Masuk (Restock)</string>
+    <string name="tab_stock_out">Barang Keluar (Terjual)</string>
+    <string name="financial_report_title">Laporan Keuangan</string>
+    <string name="export_data">Ekspor Data</string>
+</resources>

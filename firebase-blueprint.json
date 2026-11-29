@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A warehouse product with one or more size variants, cost/sell prices, and stock counts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Product name or needle type."
+        },
+        "variants": {
+          "type": "array",
+          "description": "Bounded list (1..50) of size variant objects ({id, size, modal, jual, stock})."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "variants", "createdAt", "updatedAt"]
+    },
+    "StockTransaction": {
+      "title": "StockTransaction",
+      "description": "An immutable incoming (masuk) or outgoing (keluar) stock and financial ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Referenced product document ID."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Product name snapshot at transaction time."
+        },
+        "variantId": {
+          "type": "string",
+          "description": "Referenced variant ID within the product."
+        },
+        "variantSize": {
+          "type": "string",
+          "description": "Variant size label snapshot at transaction time."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["masuk", "keluar"],
+          "description": "Transaction direction: masuk (restock) or keluar (sold)."
+        },
+        "qty": {
+          "type": "integer",
+          "description": "Quantity moved (>= 1)."
+        },
+        "price": {
+          "type": "integer",
+          "description": "Unit purchase or selling price in IDR."
+        },
+        "modalPrice": {
+          "type": "integer",
+          "description": "Unit cost price snapshot in IDR for profit calculation."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total transaction value (qty * price) in IDR."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional transaction note or customer/supplier label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "productName",
+        "variantId",
+        "variantSize",
+        "type",
+        "qty",
+        "price",
+        "modalPrice",
+        "total",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "User-owned inventory products and size variants."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/StockTransaction" },
+      "description": "User-owned stock in/out financial transactions."
+    }
+  }
+}
